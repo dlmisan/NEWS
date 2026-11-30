@@ -85,7 +85,10 @@ CANDIDATE_MODELS = [
 ]
 
 VOICE_ZH = "zh-CN-YunyangNeural"  # 微软 Edge TTS 中文新闻男声：云杨
-VOICE_EN = "en-US-AndrewNeural"   # 微软 Edge TTS 英文新闻男声：Andrew
+VOICE_EN = "en-US-GuyNeural"      # 微软 Edge TTS 英文标准男声：Guy（吐字清晰饱满）
+RATE_EN = "-15%"                  # 英文语速放慢 15%（适合英语精听学习）
+VOLUME_EN = "+25%"                # 英文音量提高 25%
+
 HISTORY_FILE = "history_ids.txt"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 
@@ -245,26 +248,26 @@ Below is raw news material collected from multiple international media sources:
 
 【Core Tasks & Requirements】:
 1. Select 30 to 35 independent major news stories:
-   - Carefully cross-check the material; strictly prohibit reporting the same event twice.
-   - Prioritize the following topics if present in the material (do NOT fabricate if absent; fill remaining slots with other major global headlines): Russia-Ukraine war, US-Iran tensions, Israel war / Middle East conflict, Donald Trump (accurately distinguish whether he is current or former president), Xi Jinping, Elon Musk, and Artificial Intelligence (AI).
-   - Include 1 to 2 sports news items at the very end.
-   - Content filtering: Exclude stories from outlets widely recognized as partisan far-left media.
+  - Carefully cross-check the material; strictly prohibit reporting the same event twice.
+  - Prioritize the following topics if present in the material (do NOT fabricate if absent; fill remaining slots with other major global headlines): Russia-Ukraine war, US-Iran tensions, Israel war / Middle East conflict, Donald Trump (accurately distinguish whether he is current or former president), Xi Jinping, Elon Musk, and Artificial Intelligence (AI).
+  - Include 1 to 2 sports news items at the very end.
+  - Content filtering: Exclude stories from outlets widely recognized as partisan far-left media.
 
 2. Date & Source Formatting:
-   - Do NOT mention the news agency or media source name.
-   - Start each story with the news date (month and day only, no year, e.g., "On November 26," or "Reporting on November 26,").
+- Do NOT mention the news agency or media source name.
+  - Start each story with the news date (month and day only, no year, e.g., "On November 26," or "Reporting on November 26,").
 
 3. Opening, Closing & Zero Transition Fluff:
-   - Open with a brief greeting and today's date (e.g., "Welcome to the Global News Briefing. Today is [Month] [Day].").
-   - Strictly forbid any broadcast transition clichés between stories (NEVER use "Moving on to our next story", "In other news", "Meanwhile", etc.). Start each item directly with the date and facts.
-   - End with a brief sign-off (e.g., "That concludes this global news briefing. Thank you for listening.").
+- Open with a brief greeting and today's date (e.g., "Welcome to the Global News Briefing. Today is [Month] [Day].").
+  - Strictly forbid any broadcast transition clichés between stories (NEVER use "Moving on to our next story", "In other news", "Meanwhile", etc.). Start each item directly with the date and facts.
+  - End with a brief sign-off (e.g., "That concludes this global news briefing. Thank you for listening.").
 
 4. Strict Objectivity & Plain Text Only:
-   - Stick strictly to objective facts (time, location, parties involved, events, and official statements). If a raw news item is overly brief, flesh out established background facts of the event without speculation, subjective adjectives, or AI commentary.
-   - Pure plain text only: strictly NO Markdown formatting (no **, #), NO parentheses/brackets, NO URLs, and NO special symbols.
+- Stick strictly to objective facts (time, location, parties involved, events, and official statements). If a raw news item is overly brief, flesh out established background facts of the event without speculation, subjective adjectives, or AI commentary.
+  - Pure plain text only: strictly NO Markdown formatting (no **, #), NO parentheses/brackets, NO URLs, and NO special symbols.
 
 5. Length Control:
-   - Keep each story around 90 to 110 English words, with a total length of roughly 2,600 to 3,000 English words. Ensure the script is complete and never truncated.
+- Keep each story around 90 to 110 English words, with a total length of roughly 2,600 to 3,000 English words. Ensure the script is complete and never truncated.
 
 Raw news material:
 {raw_news}
@@ -280,14 +283,14 @@ def translate_to_chinese(en_script, api_key, period_name_zh):
 
 【核心要求】：
 1. 100% 忠实原文与结构：
-   - 必须与英文原稿的新闻条数、排列顺序、核心事实、数据及官方表态完全一致，严禁增删、合并或凭空发挥。
+  - 必须与英文原稿的新闻条数、排列顺序、核心事实、数据及官方表态完全一致，严禁增删、合并或凭空发挥。
 2. 符合中文新闻电台播报规范：
-   - 开篇保留简短问候及播报当日时间（例如：“欢迎收听国际要闻，今天是*月*日。”）。
-   - 每条新闻不需要交代消息来源，直接以“*月*日消息，”开头展开事实（不需要年份）。
-   - 严禁使用任何广播转场套话（绝对不要出现“下一条消息”、“另一项国际动态是”、“下面关注”、“与此同时”等过渡词）。
-   - 结尾简短致谢收尾（例如：“以上是本次国际要闻播报，感谢收听。”）。
+  - 开篇保留简短问候及播报当日时间（例如：“欢迎收听国际要闻，今天是*月*日。”）。
+  - 每条新闻不需要交代消息来源，直接以“*月*日消息，”开头展开事实（不需要年份）。
+  - 严禁使用任何广播转场套话（绝对不要出现“下一条消息”、“另一项国际动态是”、“下面关注”、“与此同时”等过渡词）。
+  - 结尾简短致谢收尾（例如：“以上是本次国际要闻播报，感谢收听。”）。
 3. 纯文本输出：
-   - 严禁出现 Markdown 标记（如 **、#）、括号、网址或特殊符号，确保可直接用于语音合成（TTS）。
+  - 严禁出现 Markdown 标记（如 **、#）、括号、网址或特殊符号，确保可直接用于语音合成（TTS）。
 
 待翻译的英文播报稿如下：
 {en_script}
@@ -295,9 +298,9 @@ def translate_to_chinese(en_script, api_key, period_name_zh):
     return call_gemini(prompt, api_key, f"{period_name_zh}-中文稿译配")
 
 
-async def text_to_speech(text, output_file, voice):
-    print(f"正在合成音频 [{voice}]: {output_file} ...")
-    communicate = edge_tts.Communicate(text, voice)
+async def text_to_speech(text, output_file, voice, rate="+0%", volume="+0%"):
+    print(f"正在合成音频 [{voice} | 语速:{rate} | 音量:{volume}]: {output_file} ...")
+    communicate = edge_tts.Communicate(text, voice, rate=rate, volume=volume)
     # 为音频合成加上 240 秒保护，防止 WebSocket 假死
     await asyncio.wait_for(communicate.save(output_file), timeout=240)
 
@@ -373,7 +376,7 @@ async def main():
 
     # 3. 并发合成中英文双语音频（各自带 240s 异步超时保护）
     await asyncio.gather(
-        text_to_speech(en_script, audio_en, VOICE_EN),
+        text_to_speech(en_script, audio_en, VOICE_EN, rate=RATE_EN, volume=VOLUME_EN),
         text_to_speech(zh_script, audio_zh, VOICE_ZH),
     )
 
