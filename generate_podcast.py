@@ -107,7 +107,6 @@ def fetch_candidate_news(candidate_limit=60):
         name = src["name"]
         url = src["url"]
         try:
-            # 严格控制单源网络抓取超时，避免死锁
             resp = session.get(url, timeout=(5, 10))
             if resp.status_code != 200:
                 print(f"  - [{name}] 抓取跳过 (HTTP 状态码: {resp.status_code})")
@@ -158,7 +157,7 @@ def call_gemini(prompt, api_key, task_name):
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
     timeout_seconds = 75
 
-    max_rounds = 3  # 最多进行 3 轮全梯队轮询，应对临时算力高峰
+    max_rounds = 3
     disabled_models = set()
 
     for round_idx in range(max_rounds):
@@ -181,26 +180,22 @@ def call_gemini(prompt, api_key, task_name):
                 )
                 data = response.json()
 
-                # 1. 成功获取结果
                 if "candidates" in data and len(data["candidates"]) > 0:
                     text_parts = data["candidates"][0]["content"]["parts"]
                     if text_parts and "text" in text_parts[0]:
                         print(f"✅ 模型 [{model_name}] 成功完成【{task_name}】！")
                         return text_parts[0]["text"]
 
-                # 2. API 报错处理
                 if "error" in data:
                     err_msg = data["error"].get("message", "未知错误")
                     err_code = str(data["error"].get("code", ""))
                     print(f"  ⚠️ [{model_name}] 报错 ({err_code}): {err_msg[:160]}")
 
-                    # 情况 A：当前套餐对该模型配额为 0 或模型不存在 -> 永久剔除，不再浪费时间
                     if "limit: 0" in err_msg.lower() or "not found" in err_msg.lower() or err_code == "404":
                         print(f"  ⛔ [{model_name}] 免费套餐无配额或不可用，已移出备选池。")
                         disabled_models.add(model_name)
                         continue
 
-                    # 情况 B：临时算力紧张 (503 high demand) 或速率限制 (429) -> 稍作停顿后切下一个模型
                     if (
                         "high demand" in err_msg.lower()
                         or "503" in err_code
@@ -218,10 +213,9 @@ def call_gemini(prompt, api_key, task_name):
             except Exception as e:
                 print(f"  ⚠️ [{model_name}] 网络异常: {e}")
 
-        # 若本轮所有可用模型均未成功，且还有剩余轮次，进行退避等待让集群恢复
         remaining_models = [m for m in CANDIDATE_MODELS if m not in disabled_models]
         if round_idx < max_rounds - 1 and remaining_models:
-            wait_seconds = 15 * (round_idx + 1)  # 第1轮结束等15秒，第2轮结束等30秒
+            wait_seconds = 15 * (round_idx + 1)
             print(f"\n⏳ 本轮所有可用模型均处于拥堵状态，等待 {wait_seconds} 秒后开启下一轮重试...")
             time.sleep(wait_seconds)
 
@@ -275,6 +269,7 @@ def translate_to_chinese(en_script, api_key, period_name_zh):
 2. 符合中文新闻电台播报规范：
   - 开篇保留简短问候及播报当日时间（例如：“欢迎收听国际要闻，今天是*月*日。”）。
   - 每条新闻不需要交代消息来源，直接以“*月*日消息，”开头展开事实（不需要年份）。
+  - 每条新闻之间必须使用换行分隔。
   - 严禁使用任何广播转场套话（绝对不要出现“下一条消息”、“另一项国际动态是”、“下面关注”、“与此同时”等过渡词）。
   - 结尾简短致谢收尾（例如：“以上是本次国际要闻播报，感谢收听。”）。
 3. 纯文本输出：
@@ -286,39 +281,51 @@ def translate_to_chinese(en_script, api_key, period_name_zh):
     return call_gemini(prompt, api_key, f"{period_name_zh}-中文稿译配")
 
 
-def _split_text_chunks(text, max_chars=1500):
-    """按段落将长文本切分为小块，避免单次 WebSocket 传输过长导致微软接口假死"""
-    paragraphs = [p.strip() for p in text.splitlines() if p.strip()]
+def _split_text_chunks(text, max_chars=1200):
+    """按段落与句子边界切分长文本，确保每段音频时长控制在 1~2 分钟以内"""
+    # 先按换行分段；若没有换行，按中英文句号拆分
+    raw_lines = [p.strip() for p in text.splitlines() if p.strip()]
+    units = []
+    for line in raw_lines:
+        if len(line) <= max_chars:
+            units.append(line)
+        else:
+            # 按中文句号或英文句号+空格拆分超长段落
+            sentences = re.split(r'(?<=[。！？]|\.\s)', line)
+            for s in sentences:
+                s = s.strip()
+                if s:
+                    units.append(s)
+
     chunks = []
     current_chunk = ""
 
-    for p in paragraphs:
-        if len(current_chunk) + len(p) + 1 <= max_chars:
-            current_chunk = f"{current_chunk}\n{p}" if current_chunk else p
+    for u in units:
+        if len(current_chunk) + len(u) + 1 <= max_chars:
+            current_chunk = f"{current_chunk}\n{u}" if current_chunk else u
         else:
             if current_chunk:
                 chunks.append(current_chunk)
-            # 防止单段超长
-            if len(p) > max_chars:
-                for i in range(0, len(p), max_chars):
-                    chunks.append(p[i:i + max_chars])
+            if len(u) > max_chars:
+                for i in range(0, len(u), max_chars):
+                    chunks.append(u[i:i + max_chars])
                 current_chunk = ""
             else:
-                current_chunk = p
+                current_chunk = u
 
     if current_chunk:
         chunks.append(current_chunk)
     return chunks
 
 
-async def text_to_speech(text, output_file, voice, rate="+0%", volume="+0%"):
-    chunks = _split_text_chunks(text, max_chars=1500)
+async def text_to_speech(text, output_file, voice, rate="+0%", volume="+0%", max_chars=1200):
+    chunks = _split_text_chunks(text, max_chars=max_chars)
     print(f"正在分段合成音频 [{voice} | 语速:{rate} | 音量:{volume}]，共 {len(chunks)} 段 -> {output_file}")
 
     with open(output_file, "wb") as f:
         for idx, chunk in enumerate(chunks, 1):
             success = False
-            for attempt in range(1, 4):  # 每段最多重试 3 次
+            for attempt in range(1, 6):  # 每段最多重试 5 次
                 try:
                     communicate = edge_tts.Communicate(chunk, voice, rate=rate, volume=volume)
 
@@ -329,20 +336,23 @@ async def text_to_speech(text, output_file, voice, rate="+0%", volume="+0%"):
                                 buf.extend(message["data"])
                         return buf
 
-                    # 单段严格限制 35 秒超时，卡死立即重试，不浪费时间
-                    audio_bytes = await asyncio.wait_for(_fetch_chunk_audio(), timeout=35)
+                    # 单段限制 60 秒超时，配合较小分段长度确保稳定传输
+                    audio_bytes = await asyncio.wait_for(_fetch_chunk_audio(), timeout=60)
                     if not audio_bytes:
                         raise RuntimeError("返回音频数据为空")
 
                     f.write(audio_bytes)
                     success = True
+                    # 轻微间隔 0.3 秒，避免高频请求触发微软限流
+                    await asyncio.sleep(0.3)
                     break
                 except Exception as e:
-                    print(f"  ⚠️ [{output_file}] 第 {idx}/{len(chunks)} 段第 {attempt} 次尝试失败 ({type(e).__name__}: {e})，2秒后重试...")
-                    await asyncio.sleep(2)
+                    wait_sec = 2 * attempt  # 退避等待: 2s, 4s, 6s, 8s
+                    print(f"  ⚠️ [{output_file}] 第 {idx}/{len(chunks)} 段第 {attempt}/5 次尝试失败 ({type(e).__name__})，{wait_sec}秒后重试...")
+                    await asyncio.sleep(wait_sec)
 
             if not success:
-                raise RuntimeError(f"[{output_file}] 第 {idx}/{len(chunks)} 段连续 3 次合成失败，终止任务。")
+                raise RuntimeError(f"[{output_file}] 第 {idx}/{len(chunks)} 段连续 5 次合成失败，终止任务。")
 
     print(f"✅ 音频合成完成: {output_file}")
 
@@ -416,11 +426,9 @@ async def main():
     en_script = draft_english_broadcast(raw_news, api_key, period_name_en)
     zh_script = translate_to_chinese(en_script, api_key, period_name_zh)
 
-    # 3. 并发合成中英文双语音频（分段合成 + 单段超时重试保护）
-    await asyncio.gather(
-        text_to_speech(en_script, audio_en, VOICE_EN, rate=RATE_EN, volume=VOLUME_EN),
-        text_to_speech(zh_script, audio_zh, VOICE_ZH),
-    )
+    # 3. 顺序合成双语音频（避免并发限流；中文信息密度高，按 450 字符切分）
+    await text_to_speech(en_script, audio_en, VOICE_EN, rate=RATE_EN, volume=VOLUME_EN, max_chars=1200)
+    await text_to_speech(zh_script, audio_zh, VOICE_ZH, max_chars=450)
 
     # 4. 校验双音频均成功生成且非空后，再写入中间标记文件供工作流读取
     size_zh = os.path.getsize(audio_zh)
