@@ -10,7 +10,7 @@ import requests
 import edge_tts
 
 NEWS_SOURCES = [
-    # ------------------ 保留的国际与商业/中立/区域媒体 ------------------
+    # ------------------ 国际与商业/中立/区域媒体 ------------------
     {
         "name": "法国广播电台 RFI (中文)",
         "url": "https://www.rfi.fr/cn/rss",
@@ -30,10 +30,6 @@ NEWS_SOURCES = [
     {
         "name": "TechCrunch (科技创投)",
         "url": "https://techcrunch.com/feed/",
-    },
-    {
-        "name": "雅虎财经 Yahoo Finance",
-        "url": "https://finance.yahoo.com/news/rss",
     },
     {
         "name": "BBC 中文网",
@@ -65,14 +61,6 @@ NEWS_SOURCES = [
         "name": "纽约邮报 New York Post (新闻)",
         "url": "https://nypost.com/world/feed/",
     },
-    {
-        "name": "华盛顿时报 The Washington Times (世界新闻)",
-        "url": "https://www.washingtontimes.com/rss/headlines/news/world/",
-    },
-    {
-        "name": "Newsmax (全球新闻)",
-        "url": "https://www.newsmax.com/rss/Newsfront/16/",
-    }
 ]
 
 # 模型降级备用梯队：优先使用高性价比主模型，遭遇过载自动顺延
@@ -298,11 +286,65 @@ def translate_to_chinese(en_script, api_key, period_name_zh):
     return call_gemini(prompt, api_key, f"{period_name_zh}-中文稿译配")
 
 
+def _split_text_chunks(text, max_chars=1500):
+    """按段落将长文本切分为小块，避免单次 WebSocket 传输过长导致微软接口假死"""
+    paragraphs = [p.strip() for p in text.splitlines() if p.strip()]
+    chunks = []
+    current_chunk = ""
+
+    for p in paragraphs:
+        if len(current_chunk) + len(p) + 1 <= max_chars:
+            current_chunk = f"{current_chunk}\n{p}" if current_chunk else p
+        else:
+            if current_chunk:
+                chunks.append(current_chunk)
+            # 防止单段超长
+            if len(p) > max_chars:
+                for i in range(0, len(p), max_chars):
+                    chunks.append(p[i:i + max_chars])
+                current_chunk = ""
+            else:
+                current_chunk = p
+
+    if current_chunk:
+        chunks.append(current_chunk)
+    return chunks
+
+
 async def text_to_speech(text, output_file, voice, rate="+0%", volume="+0%"):
-    print(f"正在合成音频 [{voice} | 语速:{rate} | 音量:{volume}]: {output_file} ...")
-    communicate = edge_tts.Communicate(text, voice, rate=rate, volume=volume)
-    # 为音频合成加上 240 秒保护，防止 WebSocket 假死
-    await asyncio.wait_for(communicate.save(output_file), timeout=240)
+    chunks = _split_text_chunks(text, max_chars=1500)
+    print(f"正在分段合成音频 [{voice} | 语速:{rate} | 音量:{volume}]，共 {len(chunks)} 段 -> {output_file}")
+
+    with open(output_file, "wb") as f:
+        for idx, chunk in enumerate(chunks, 1):
+            success = False
+            for attempt in range(1, 4):  # 每段最多重试 3 次
+                try:
+                    communicate = edge_tts.Communicate(chunk, voice, rate=rate, volume=volume)
+
+                    async def _fetch_chunk_audio():
+                        buf = bytearray()
+                        async for message in communicate.stream():
+                            if message["type"] == "audio":
+                                buf.extend(message["data"])
+                        return buf
+
+                    # 单段严格限制 35 秒超时，卡死立即重试，不浪费时间
+                    audio_bytes = await asyncio.wait_for(_fetch_chunk_audio(), timeout=35)
+                    if not audio_bytes:
+                        raise RuntimeError("返回音频数据为空")
+
+                    f.write(audio_bytes)
+                    success = True
+                    break
+                except Exception as e:
+                    print(f"  ⚠️ [{output_file}] 第 {idx}/{len(chunks)} 段第 {attempt} 次尝试失败 ({type(e).__name__}: {e})，2秒后重试...")
+                    await asyncio.sleep(2)
+
+            if not success:
+                raise RuntimeError(f"[{output_file}] 第 {idx}/{len(chunks)} 段连续 3 次合成失败，终止任务。")
+
+    print(f"✅ 音频合成完成: {output_file}")
 
 
 def update_podcast_feed(feed_path, channel_title, language, channel_desc, item_desc, audio_url, audio_size, episode_title):
@@ -374,7 +416,7 @@ async def main():
     en_script = draft_english_broadcast(raw_news, api_key, period_name_en)
     zh_script = translate_to_chinese(en_script, api_key, period_name_zh)
 
-    # 3. 并发合成中英文双语音频（各自带 240s 异步超时保护）
+    # 3. 并发合成中英文双语音频（分段合成 + 单段超时重试保护）
     await asyncio.gather(
         text_to_speech(en_script, audio_en, VOICE_EN, rate=RATE_EN, volume=VOLUME_EN),
         text_to_speech(zh_script, audio_zh, VOICE_ZH),
