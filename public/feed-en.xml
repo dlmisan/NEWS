@@ -6,6 +6,13 @@
     <language>en-us</language>
     <description>Daily objective audio briefing of 30 major international news stories.</description>
     <item>
+      <title>Evening Briefing (2026-12-01)</title>
+      <description>Objective audio briefing covering 30 major global headlines.</description>
+      <pubDate>Tue, 01 Dec 2026 09:11:12 +0000</pubDate>
+      <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261201-1705/news-en-20261201-1705.mp3" length="5837328" type="audio/mpeg"/>
+      <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261201-1705/news-en-20261201-1705.mp3</guid>
+    </item>
+<item>
       <title>Morning Briefing (2026-12-01)</title>
       <description>Objective audio briefing covering 30 major global headlines.</description>
       <pubDate>Mon, 30 Nov 2026 21:29:08 +0000</pubDate>
