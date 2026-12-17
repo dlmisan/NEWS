@@ -8,6 +8,13 @@
     <item>
       <title>Morning Briefing (2026-12-17)</title>
       <description>Objective audio briefing covering 30 major global headlines.</description>
+      <pubDate>Thu, 17 Dec 2026 01:11:51 +0000</pubDate>
+      <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261217-0904/news-en-20261217-0904.mp3" length="7179696" type="audio/mpeg"/>
+      <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261217-0904/news-en-20261217-0904.mp3</guid>
+    </item>
+<item>
+      <title>Morning Briefing (2026-12-17)</title>
+      <description>Objective audio briefing covering 30 major global headlines.</description>
       <pubDate>Wed, 16 Dec 2026 19:03:46 +0000</pubDate>
       <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261217-0255/news-en-20261217-0255.mp3" length="8525520" type="audio/mpeg"/>
       <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261217-0255/news-en-20261217-0255.mp3</guid>
@@ -67,13 +74,6 @@
       <pubDate>Sun, 13 Dec 2026 00:09:19 +0000</pubDate>
       <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261213-0802/news-en-20261213-0802.mp3" length="8421984" type="audio/mpeg"/>
       <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261213-0802/news-en-20261213-0802.mp3</guid>
-    </item>
-<item>
-      <title>Evening Briefing (2026-12-12)</title>
-      <description>Objective audio briefing covering 30 major global headlines.</description>
-      <pubDate>Sat, 12 Dec 2026 10:27:06 +0000</pubDate>
-      <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261212-1818/news-en-20261212-1818.mp3" length="9374976" type="audio/mpeg"/>
-      <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261212-1818/news-en-20261212-1818.mp3</guid>
     </item>
   </channel>
 </rss>
