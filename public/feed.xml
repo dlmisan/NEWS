@@ -6,6 +6,13 @@
     <language>zh-cn</language>
     <description>每日自动汇总全球热点 30 条要闻，AI 严谨播报。</description>
     <item>
+      <title>早间新闻 (2026-12-23)</title>
+      <description>今日聚合全球权威要闻 30 条客观播报。</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:17 +0000</pubDate>
+      <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261223-0757/news-zh-20261223-0757.mp3" length="2729952" type="audio/mpeg"/>
+      <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261223-0757/news-zh-20261223-0757.mp3</guid>
+    </item>
+<item>
       <title>早间新闻 (2026-12-22)</title>
       <description>今日聚合全球权威要闻 30 条客观播报。</description>
       <pubDate>Tue, 22 Dec 2026 01:58:47 +0000</pubDate>
@@ -67,13 +74,6 @@
       <pubDate>Thu, 17 Dec 2026 23:13:31 +0000</pubDate>
       <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261218-0704/news-zh-20261218-0704.mp3" length="7117056" type="audio/mpeg"/>
       <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261218-0704/news-zh-20261218-0704.mp3</guid>
-    </item>
-<item>
-      <title>早间新闻 (2026-12-17)</title>
-      <description>今日聚合全球权威要闻 30 条客观播报。</description>
-      <pubDate>Thu, 17 Dec 2026 01:11:51 +0000</pubDate>
-      <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261217-0904/news-zh-20261217-0904.mp3" length="5609952" type="audio/mpeg"/>
-      <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261217-0904/news-zh-20261217-0904.mp3</guid>
     </item>
   </channel>
 </rss>
