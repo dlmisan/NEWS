@@ -8,6 +8,13 @@
     <item>
       <title>早间新闻 (2026-12-31)</title>
       <description>今日聚合全球权威要闻 30 条客观播报。</description>
+      <pubDate>Thu, 31 Dec 2026 00:46:23 +0000</pubDate>
+      <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261231-0839/news-zh-20261231-0839.mp3" length="7247808" type="audio/mpeg"/>
+      <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261231-0839/news-zh-20261231-0839.mp3</guid>
+    </item>
+<item>
+      <title>早间新闻 (2026-12-31)</title>
+      <description>今日聚合全球权威要闻 30 条客观播报。</description>
       <pubDate>Wed, 30 Dec 2026 16:12:58 +0000</pubDate>
       <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261231-0003/news-zh-20261231-0003.mp3" length="6190848" type="audio/mpeg"/>
       <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261231-0003/news-zh-20261231-0003.mp3</guid>
@@ -67,13 +74,6 @@
       <pubDate>Sat, 26 Dec 2026 15:00:44 +0000</pubDate>
       <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261226-2252/news-zh-20261226-2252.mp3" length="6650496" type="audio/mpeg"/>
       <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261226-2252/news-zh-20261226-2252.mp3</guid>
-    </item>
-<item>
-      <title>早间新闻 (2026-12-26)</title>
-      <description>今日聚合全球权威要闻 30 条客观播报。</description>
-      <pubDate>Fri, 25 Dec 2026 23:39:17 +0000</pubDate>
-      <enclosure url="https://github.com/dlmisan/NEWS/releases/download/episode-20261226-0733/news-zh-20261226-0733.mp3" length="3430656" type="audio/mpeg"/>
-      <guid>https://github.com/dlmisan/NEWS/releases/download/episode-20261226-0733/news-zh-20261226-0733.mp3</guid>
     </item>
   </channel>
 </rss>
